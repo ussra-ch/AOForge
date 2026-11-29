@@ -7,6 +7,7 @@ from analyzer import (
     read_tender,
     retrieve_company_evidence,
 )
+from agent import Agent
 
 st.title("AO Copilot")
 st.write("Analysez un appel d'offres avec les informations de votre entreprise.")
@@ -43,3 +44,27 @@ if st.button("Analyser"):
             )
         except ValueError as error:
             st.error(str(error))
+            
+st.subheader("Question sur l'entreprise")
+
+question = st.text_input(
+    "Posez une question sur les informations de l'entreprise"
+)
+
+if st.button("Rechercher une réponse"):
+    if not company_text.strip() or not question.strip():
+        st.warning("Ajoutez un fichier entreprise et une question.")
+    else:
+        agent = Agent(
+            system_prompt=(
+                "Réponds à la question en utilisant l'outil de recherche "
+                "dans les informations de l'entreprise. "
+                "Si aucune preuve pertinente n'est trouvée, indique-le. "
+                "N'invente rien."
+            )
+        )
+
+        with st.spinner("Recherche en cours..."):
+            answer = agent.run_with_search(question, company_text)
+
+        st.write(answer)

@@ -23,6 +23,43 @@ class TestAgent(unittest.TestCase):
                 {"role": "user", "content": "Message test"},
             ],
         )
+        
+        @patch("tools.search_company_documents")
+        @patch("agent.OpenAI")
+        def test_run_with_search_executes_requested_tool(
+            self, mock_openai, mock_search
+        ):
+            mock_client = mock_openai.return_value
+
+            tool_call = MagicMock()
+            tool_call.id = "call_1"
+            tool_call.function.name = "search_company_documents"
+            tool_call.function.arguments = '{"query": "attestation fiscale"}'
+
+            first_response = MagicMock()
+            first_response.choices[0].message.tool_calls = [tool_call]
+
+            final_response = MagicMock()
+            final_response.choices[0].message.content = "Attestation trouvée."
+
+            mock_client.chat.completions.create.side_effect = [
+                first_response,
+                final_response,
+            ]
+            mock_search.return_value = "Attestation fiscale valide."
+
+            agent = Agent(system_prompt="Recherche", model="model-test")
+            result = agent.run_with_search("Question", "Texte entreprise")
+
+            mock_search.assert_called_once_with(
+                "attestation fiscale", "Texte entreprise"
+            )
+            self.assertEqual(result, "Attestation trouvée.")
+
+            second_call = mock_client.chat.completions.create.call_args_list[1]
+            messages = second_call.kwargs["messages"]
+            self.assertEqual(messages[-1]["tool_call_id"], "call_1")
+            self.assertEqual(messages[-1]["content"], "Attestation fiscale valide.")
 
 
 if __name__ == "__main__":

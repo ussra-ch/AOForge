@@ -10,6 +10,8 @@ et comparer ses exigences aux informations fournies par une entreprise.
 - Recherche d'extraits pertinents dans un fichier entreprise `.txt`.
 - Génération d'un tableau avec statuts, justifications et sources.
 - Téléchargement du résultat au format Markdown.
+- Questions sur l'entreprise avec un outil de recherche appelé
+  par le modèle via function calling.
 
 ## Technologies
 
@@ -57,4 +59,6 @@ un message utilisateur. Elle est utilisée pour extraire les exigences
 et générer le rapport.
 
 Ce composant est une base réutilisable pour les appels au modèle ;
-il ne gère pas encore les outils, la mémoire ou les patterns d'agents.
+Le composant propose aussi une méthode qui permet au modèle de demander
+une recherche dans les informations de l'entreprise. Il ne gère pas
+encore la mémoire ni les patterns ReAct ou planner-executor.
