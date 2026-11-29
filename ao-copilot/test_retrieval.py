@@ -25,6 +25,31 @@ class TestRetrieval(unittest.TestCase):
         results = search_chunks("sauvegarde quotidienne", self.chunks)
 
         self.assertEqual(results, [])
+    
+    def test_finds_backup_evidence_with_different_wording(self):
+        chunks = split_into_chunks(
+            "Nous effectuons une sauvegarde de toutes les données chaque jour."
+        )
+
+        results = search_chunks(
+            "Les données doivent être sauvegardées quotidiennement.",
+            chunks,
+        )
+
+        self.assertTrue(results)
+        
+    
+    def test_keyword_search_misses_related_words(self):
+        chunks = split_into_chunks(
+            "Nous réalisons une sauvegarde chaque jour."
+        )
+
+        results = search_chunks(
+            "Les données doivent être sauvegardées quotidiennement.",
+            chunks,
+        )
+
+        self.assertEqual(results, [])
 
 
 if __name__ == "__main__":

@@ -1,13 +1,10 @@
-import os
 
 from prompts import TENDER_ANALYSIS_PROMPT
-from dotenv import load_dotenv
-from openai import OpenAI
 from pypdf import PdfReader
 from retrieval import search_chunks, split_into_chunks
 import json
+from agent import Agent
 
-load_dotenv()
 
 
 def read_tender(pdf_file):
@@ -30,52 +27,29 @@ def read_tender(pdf_file):
 
 
 def analyze_tender(tender_text, company_text, company_filename):
-    client = OpenAI(
-        base_url="https://openrouter.ai/api/v1",
-        api_key=os.getenv("OPENROUTER_API_KEY"),
+    agent = Agent(system_prompt=TENDER_ANALYSIS_PROMPT)
+
+    user_message = (
+        f"APPEL D'OFFRES :\n{tender_text}\n\n"
+        f"INFORMATIONS SUR L'ENTREPRISE "
+        f"(fichier : {company_filename}) :\n{company_text}"
     )
 
-    response = client.chat.completions.create(
-        model="openrouter/free",
-        messages=[
-            {
-                "role": "system",
-                "content": TENDER_ANALYSIS_PROMPT,
-            },
-            {
-                "role": "user",
-                "content": (
-                    f"APPEL D'OFFRES :\n{tender_text}\n\n"
-                    f"INFORMATIONS SUR L'ENTREPRISE "
-                    f"(fichier : {company_filename}) :\n{company_text}"
-                ),
-            },
-        ],
-    )
+    return agent.run(user_message)
 
-    return response.choices[0].message.content
 
 def extract_requirements(tender_text):
-    client = OpenAI(
-        base_url="https://openrouter.ai/api/v1",
-        api_key=os.getenv("OPENROUTER_API_KEY"),
+    agent = Agent(
+        system_prompt=(
+            "Extrais les exigences de l'appel d'offres. "
+            "Réponds uniquement avec une liste JSON de chaînes de texte. "
+            'Exemple : ["Exigence 1", "Exigence 2"]. '
+            "N'inclus pas la date limite de soumission."
+        )
     )
 
-    response = client.chat.completions.create(
-        model="openrouter/free",
-        messages=[
-            {
-                "role": "system",
-                "content": (
-                    "Extrais les exigences de l'appel d'offres. "
-                    "Réponds uniquement avec une liste JSON de chaînes de texte. "
-                    "Exemple : [\"Exigence 1\", \"Exigence 2\"]. "
-                    "N'inclus pas la date limite de soumission."
-                ),
-            },
-            {"role": "user", "content": tender_text},
-        ],
-    )
+    response = agent.run(tender_text)
+    return json.loads(response)
 
     return json.loads(response.choices[0].message.content)
 
