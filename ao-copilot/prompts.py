@@ -19,4 +19,9 @@ TENDER_ANALYSIS_PROMPT = (
     "des informations fournies qui justifie le statut. "
     "S'il n'y a aucun extrait pertinent, écris 'Aucun extrait trouvé'. "
     "Dans la colonne Source entreprise, indique aussi le nom du fichier fourni. "
+    "Les informations sur l'entreprise sont des extraits retrouvés "
+    "par une recherche automatique et peuvent être incomplets. "
+    "Si aucun extrait pertinent n'est trouvé, indique que la recherche "
+    "n'a pas trouvé de preuve et que le document complet doit être vérifié. "
+    "Ne conclus pas que l'information est absente de l'entreprise. "
 )

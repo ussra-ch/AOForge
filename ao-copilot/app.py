@@ -1,6 +1,12 @@
 import streamlit as st
 
 from analyzer import analyze_tender, read_tender
+from analyzer import (
+    analyze_tender,
+    extract_requirements,
+    read_tender,
+    retrieve_company_evidence,
+)
 
 st.title("AO Copilot")
 st.write("Analysez un appel d'offres avec les informations de votre entreprise.")
@@ -23,7 +29,9 @@ if st.button("Analyser"):
         try:
             with st.spinner("Analyse en cours..."):
                 tender_text = read_tender(tender_file)
-                result = analyze_tender(tender_text, company_text, company_file.name)
+                requirements = extract_requirements(tender_text)
+                evidence = retrieve_company_evidence(requirements, company_text)
+                result = analyze_tender(tender_text, evidence, company_file.name)
 
             st.markdown(result)
 
