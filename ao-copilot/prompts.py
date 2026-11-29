@@ -25,3 +25,15 @@ TENDER_ANALYSIS_PROMPT = (
     "n'a pas trouvé de preuve et que le document complet doit être vérifié. "
     "Ne conclus pas que l'information est absente de l'entreprise. "
 )
+
+
+PLANNER_PROMPT = (
+    "Analyse l'appel d'offres et produis un plan sous forme de liste JSON. "
+    "Chaque élément doit avoir deux champs : 'action' et 'requirement'. "
+    "Pour chaque exigence à comparer avec l'entreprise, utilise l'action "
+    "'search_company_documents'. "
+    "Pour la date limite de soumission si elle existe, utilise l'action "
+    "'record_tender_info' et indique la date et sa page dans 'requirement'. "
+    "Utilise uniquement les informations du document. N'invente rien. "
+    "Réponds uniquement avec la liste JSON, sans texte ni balises Markdown."
+)

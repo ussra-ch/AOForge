@@ -73,6 +73,23 @@ def search_chunks_hybrid(query, chunks, model, limit=2):
 
     return combined
 
+
+def rerank_chunks(query, chunks, reranker, limit=2):
+    if not chunks:
+        return []
+
+    pairs = [(query, chunk) for chunk in chunks]
+    scores = reranker.predict(pairs)
+
+    ranked = sorted(
+        zip(scores, chunks),
+        key=lambda item: item[0],
+        reverse=True,
+    )
+
+    return [chunk for score, chunk in ranked[:limit]]
+
+
 if __name__ == "__main__":
     with open("company.txt", encoding="utf-8") as file:
         company_text = file.read()

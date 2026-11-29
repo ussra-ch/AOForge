@@ -26,7 +26,14 @@ class Agent:
                 {"role": "user", "content": user_message},
             ],
         )
-        return response.choices[0].message.content
+        content = response.choices[0].message.content
+
+        if not content or not content.strip():
+            raise ValueError(
+                "Le modèle a renvoyé une réponse vide. Veuillez réessayer."
+            )
+
+        return content
     
     def run_with_search(self, user_message, company_text, model):
         messages = [

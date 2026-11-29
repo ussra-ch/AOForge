@@ -1,18 +1,22 @@
 import streamlit as st
-
-from analyzer import analyze_tender, read_tender
 from analyzer import (
-    analyze_tender,
-    extract_requirements,
     read_tender,
-    retrieve_company_evidence,
 )
 from agent import Agent
 from sentence_transformers import SentenceTransformer
 from openai import APIError, APIConnectionError
+from workflow import build_workflow
+from sentence_transformers import CrossEncoder
+
+
 @st.cache_resource
 def load_embedding_model():
     return SentenceTransformer("paraphrase-multilingual-MiniLM-L12-v2")
+
+@st.cache_resource
+def load_reranker():
+    return CrossEncoder("cross-encoder/mmarco-mMiniLMv2-L12-H384-v1")
+
 
 st.title("AO Copilot")
 st.write("Analysez un appel d'offres avec les informations de votre entreprise.")
@@ -41,11 +45,27 @@ if st.button("Analyser"):
                         + ", ".join(str(page) for page in empty_pages)
                         + ". L'analyse peut être incomplète."
                     )
-                requirements = extract_requirements(tender_text)
                 model = load_embedding_model()
-                evidence = retrieve_company_evidence(requirements, company_text, model)
-                st.text(evidence)
-                result = analyze_tender(tender_text, evidence, company_file.name)
+                workflow = build_workflow()
+
+                workflow_result = workflow.invoke({
+                    "tender_text": tender_text,
+                    "company_text": company_text,
+                    "company_filename": company_file.name,
+                    "embedding_model": model,
+                    "plan": [],
+                    "evidence": [],
+                    "report": "",
+                    "reranker": load_reranker(),
+                })
+
+                result = workflow_result["report"]
+                with st.expander("Voir le plan d'analyse"):
+                    for step in workflow_result["plan"]:
+                        if step["action"] == "search_company_documents":
+                            st.write(f"- Rechercher des preuves pour : {step['requirement']}")
+                        elif step["action"] == "record_tender_info":
+                            st.write(f"- Noter l'information de l'AO : {step['requirement']}")
 
             st.markdown(result)
 
@@ -57,12 +77,11 @@ if st.button("Analyser"):
             )
         except ValueError as error:
             st.error(str(error))
-        except (APIError, APIConnectionError):
-            st.error(
-                "Impossible de contacter le modèle. "
-                "Vérifiez votre connexion ou réessayez dans quelques instants."
-            )
-            
+        except (APIError, APIConnectionError) as error:
+            st.error(f"Erreur du modèle : {error}")
+        except Exception as error:
+            print("Analysis error:", type(error).__name__, str(error))
+            st.error("L'analyse a échoué. Consultez le terminal.")
 st.subheader("Question sur l'entreprise")
 
 question = st.text_input(

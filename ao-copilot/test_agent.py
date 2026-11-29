@@ -63,6 +63,19 @@ class TestAgent(unittest.TestCase):
             messages = second_call.kwargs["messages"]
             self.assertEqual(messages[-1]["tool_call_id"], "call_1")
             self.assertEqual(messages[-1]["content"], "Attestation fiscale valide.")
+            
+    @patch("agent.OpenAI")
+    def test_run_rejects_empty_response(self, mock_openai):
+            mock_response = MagicMock()
+            mock_response.choices[0].message.content = None
+            mock_openai.return_value.chat.completions.create.return_value = (
+                mock_response
+            )
+
+            agent = Agent(system_prompt="Instructions test", model="model-test")
+
+            with self.assertRaises(ValueError):
+                agent.run("Message test")
 
 
 if __name__ == "__main__":
