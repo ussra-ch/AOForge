@@ -4,7 +4,7 @@ from pypdf import PdfReader
 from retrieval import search_chunks, split_into_chunks
 import json
 from agent import Agent
-
+from retrieval import search_chunks_hybrid, split_into_chunks
 
 
 def read_tender(pdf_file):
@@ -53,12 +53,12 @@ def extract_requirements(tender_text):
 
     return json.loads(response.choices[0].message.content)
 
-def retrieve_company_evidence(requirements, company_text):
+def retrieve_company_evidence(requirements, company_text, model):
     chunks = split_into_chunks(company_text)
     evidence = []
 
     for requirement in requirements:
-        matches = search_chunks(requirement, chunks)
+        matches = search_chunks_hybrid(requirement, chunks, model)
 
         if matches:
             excerpts = "\n".join(f"- {match}" for match in matches)

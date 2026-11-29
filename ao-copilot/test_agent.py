@@ -49,7 +49,10 @@ class TestAgent(unittest.TestCase):
             mock_search.return_value = "Attestation fiscale valide."
 
             agent = Agent(system_prompt="Recherche", model="model-test")
-            result = agent.run_with_search("Question", "Texte entreprise")
+            embedding_model = MagicMock()
+            result = agent.run_with_search(
+                "Question", "Texte entreprise", embedding_model, embedding_model
+            )
 
             mock_search.assert_called_once_with(
                 "attestation fiscale", "Texte entreprise"

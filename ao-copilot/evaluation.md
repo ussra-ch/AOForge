@@ -16,3 +16,27 @@
 | Sauvegarde quotidienne | Aucune preuve trouvée ; vérifier le document complet |
 | Trois références similaires | À vérifier : seulement deux références trouvées |
 | Attestation fiscale | Évidence trouvée |
+
+
+## Cas 2 — Formulations différentes
+
+Ajouter au fichier entreprise, dans un paragraphe séparé :
+
+> Nous réalisons une sauvegarde chaque jour.
+
+Résultat attendu : pour l'exigence « Les données doivent être
+sauvegardées quotidiennement », le rapport indique « Évidence trouvée »
+et cite cette phrase.
+
+Résultat observé : à compléter après chaque test.
+
+## Cas 3 — Questions avec l'outil de recherche
+
+Question : Les données sont-elles sauvegardées quotidiennement ?
+
+- Avec « Nous réalisons une sauvegarde chaque jour » :
+  réponse attendue : une preuve de sauvegarde quotidienne est trouvée.
+- Sans information sur les sauvegardes :
+  réponse attendue : aucune preuve n'a été trouvée.
+
+Résultat observé : les deux cas ont donné la réponse attendue.

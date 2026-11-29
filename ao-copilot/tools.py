@@ -1,4 +1,5 @@
 from retrieval import search_chunks, split_into_chunks
+from retrieval import search_chunks_hybrid, split_into_chunks
 
 SEARCH_TOOL = {
     "type": "function",
@@ -22,9 +23,9 @@ SEARCH_TOOL = {
     },
 }
 
-def search_company_documents(query, company_text):
+def search_company_documents(query, company_text, model):
     chunks = split_into_chunks(company_text)
-    matches = search_chunks(query, chunks)
+    matches = search_chunks_hybrid(query, chunks, model)
 
     if not matches:
         return "Aucun extrait trouvé."

@@ -28,7 +28,7 @@ class Agent:
         )
         return response.choices[0].message.content
     
-    def run_with_search(self, user_message, company_text):
+    def run_with_search(self, user_message, company_text, model):
         messages = [
             {"role": "system", "content": self.system_prompt},
             {"role": "user", "content": user_message},
@@ -50,7 +50,7 @@ class Agent:
 
                 if tool_call.function.name == "search_company_documents":
                     result = search_company_documents(
-                        arguments["query"], company_text
+                        arguments["query"], company_text, model
                     )
                 else:
                     result = "Outil inconnu."

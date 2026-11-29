@@ -8,6 +8,11 @@ from analyzer import (
     retrieve_company_evidence,
 )
 from agent import Agent
+from sentence_transformers import SentenceTransformer
+
+@st.cache_resource
+def load_embedding_model():
+    return SentenceTransformer("paraphrase-multilingual-MiniLM-L12-v2")
 
 st.title("AO Copilot")
 st.write("Analysez un appel d'offres avec les informations de votre entreprise.")
@@ -31,7 +36,9 @@ if st.button("Analyser"):
             with st.spinner("Analyse en cours..."):
                 tender_text = read_tender(tender_file)
                 requirements = extract_requirements(tender_text)
-                evidence = retrieve_company_evidence(requirements, company_text)
+                model = load_embedding_model()
+                evidence = retrieve_company_evidence(requirements, company_text, model)
+                st.text(evidence)
                 result = analyze_tender(tender_text, evidence, company_file.name)
 
             st.markdown(result)
@@ -65,6 +72,7 @@ if st.button("Rechercher une réponse"):
         )
 
         with st.spinner("Recherche en cours..."):
-            answer = agent.run_with_search(question, company_text)
+            model = load_embedding_model()
+            answer = agent.run_with_search(question, company_text, model)
 
         st.write(answer)

@@ -4,6 +4,7 @@ Atlas Digital développe des plateformes web en français et en arabe.
 Ses solutions permettent le téléversement de fichiers PDF et la recherche
 dans les documents.
 
+
 L'entreprise a réalisé deux projets similaires :
 - Une plateforme de gestion documentaire pour une école.
 - Un portail de documents pour une association.

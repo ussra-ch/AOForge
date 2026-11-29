@@ -12,6 +12,8 @@ et comparer ses exigences aux informations fournies par une entreprise.
 - Téléchargement du résultat au format Markdown.
 - Questions sur l'entreprise avec un outil de recherche appelé
   par le modèle via function calling.
+- Recherche hybride : mots-clés et similarité sémantique avec
+  sentence-transformers.
 
 ## Technologies
 
@@ -22,6 +24,10 @@ et comparer ses exigences aux informations fournies par une entreprise.
 - La recherche ne comprend pas toujours les synonymes ou les formulations
   différentes. Par exemple, « sauvegardées quotidiennement » ne correspond
   pas nécessairement à « sauvegarde chaque jour ».
+- La recherche sémantique peut manquer des preuves ou retourner des
+  extraits non pertinents. Son seuil de similarité est expérimental.
+- Le modèle d'embedding est téléchargé au premier lancement et nécessite
+  une connexion Internet.
 
 ## Installation
 

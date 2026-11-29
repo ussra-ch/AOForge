@@ -1,6 +1,7 @@
 import unittest
 
-from retrieval import search_chunks, split_into_chunks
+from retrieval import search_chunks, split_into_chunks, search_chunks_hybrid
+from unittest.mock import MagicMock, patch
 
 
 class TestRetrieval(unittest.TestCase):
@@ -50,6 +51,24 @@ class TestRetrieval(unittest.TestCase):
         )
 
         self.assertEqual(results, [])
+        
+        
+        @patch("retrieval.search_chunks_semantic")
+        @patch("retrieval.search_chunks")
+        def test_hybrid_combines_results_without_duplicates(
+            self, mock_keyword, mock_semantic
+        ):
+            mock_keyword.return_value = ["Extrait A"]
+            mock_semantic.return_value = [
+                (0.8, "Extrait A"),
+                (0.7, "Extrait B"),
+            ]
+
+            results = search_chunks_hybrid(
+                "question", ["Extrait A", "Extrait B"], MagicMock()
+            )
+
+            self.assertEqual(results, ["Extrait A", "Extrait B"])
 
 
 if __name__ == "__main__":
