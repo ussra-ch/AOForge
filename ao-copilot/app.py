@@ -1,0 +1,37 @@
+import streamlit as st
+
+from analyzer import analyze_tender, read_tender
+
+st.title("AO Copilot")
+st.write("Analysez un appel d'offres avec les informations de votre entreprise.")
+
+tender_file = st.file_uploader("Choisissez un appel d'offres en PDF", type="pdf")
+
+company_file = st.file_uploader(
+    "Choisissez les informations de l'entreprise",
+    type="txt",
+)
+
+company_text = ""
+if company_file is not None:
+    company_text = company_file.getvalue().decode("utf-8")
+
+if st.button("Analyser"):
+    if tender_file is None or not company_text.strip():
+        st.warning("Ajoutez un PDF et les informations de l'entreprise.")
+    else:
+        try:
+            with st.spinner("Analyse en cours..."):
+                tender_text = read_tender(tender_file)
+                result = analyze_tender(tender_text, company_text, company_file.name)
+
+            st.markdown(result)
+
+            st.download_button(
+                label="Télécharger le résultat",
+                data=result,
+                file_name="analyse_ao.md",
+                mime="text/markdown",
+            )
+        except ValueError as error:
+            st.error(str(error))
