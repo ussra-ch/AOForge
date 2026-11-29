@@ -9,7 +9,7 @@ from analyzer import (
 )
 from agent import Agent
 from sentence_transformers import SentenceTransformer
-
+from openai import APIError, APIConnectionError
 @st.cache_resource
 def load_embedding_model():
     return SentenceTransformer("paraphrase-multilingual-MiniLM-L12-v2")
@@ -34,7 +34,13 @@ if st.button("Analyser"):
     else:
         try:
             with st.spinner("Analyse en cours..."):
-                tender_text = read_tender(tender_file)
+                tender_text, empty_pages = read_tender(tender_file)
+                if empty_pages:
+                    st.warning(
+                        "Certaines pages n'ont pas de texte lisible : "
+                        + ", ".join(str(page) for page in empty_pages)
+                        + ". L'analyse peut être incomplète."
+                    )
                 requirements = extract_requirements(tender_text)
                 model = load_embedding_model()
                 evidence = retrieve_company_evidence(requirements, company_text, model)
@@ -51,6 +57,11 @@ if st.button("Analyser"):
             )
         except ValueError as error:
             st.error(str(error))
+        except (APIError, APIConnectionError):
+            st.error(
+                "Impossible de contacter le modèle. "
+                "Vérifiez votre connexion ou réessayez dans quelques instants."
+            )
             
 st.subheader("Question sur l'entreprise")
 
@@ -68,11 +79,22 @@ if st.button("Rechercher une réponse"):
                 "dans les informations de l'entreprise. "
                 "Si aucune preuve pertinente n'est trouvée, indique-le. "
                 "N'invente rien."
+                "Dans ta réponse, cite un court extrait exact du résultat de recherche "
+                "qui justifie ta réponse. "
+                "Si aucune preuve pertinente n'est trouvée, indique-le et précise "
+                "que le document complet doit être vérifié. "
             )
         )
 
-        with st.spinner("Recherche en cours..."):
-            model = load_embedding_model()
-            answer = agent.run_with_search(question, company_text, model)
+        try:
+            with st.spinner("Recherche en cours..."):
+                model = load_embedding_model()
+                answer = agent.run_with_search(question, company_text, model)
 
-        st.write(answer)
+            st.write(answer)
+
+        except (APIError, APIConnectionError):
+            st.error(
+                "Impossible de contacter le modèle. "
+                "Vérifiez votre connexion ou réessayez dans quelques instants."
+            )

@@ -10,12 +10,14 @@ from retrieval import search_chunks_hybrid, split_into_chunks
 def read_tender(pdf_file):
     reader = PdfReader(pdf_file)
     pages = []
-
+    empty_pages = []
     for page_number, page in enumerate(reader.pages, start=1):
         text = (page.extract_text() or "").strip()
 
         if text:
             pages.append(f"--- Page {page_number} ---\n{text}")
+        else:
+            empty_pages.append(page_number)
 
     if not pages:
         raise ValueError(
@@ -23,7 +25,7 @@ def read_tender(pdf_file):
             "Le document est peut-être une image ou un scan."
         )
 
-    return "\n\n".join(pages)
+    return "\n\n".join(pages), empty_pages
 
 
 def analyze_tender(tender_text, company_text, company_filename):
@@ -49,9 +51,22 @@ def extract_requirements(tender_text):
     )
 
     response = agent.run(tender_text)
-    return json.loads(response)
+    try:
+        requirements = json.loads(response)
+    except json.JSONDecodeError as error:
+        raise ValueError(
+            "Le modèle n'a pas renvoyé une liste d'exigences valide. "
+            "Veuillez réessayer."
+        ) from error
 
-    return json.loads(response.choices[0].message.content)
+    if not isinstance(requirements, list) or not all(
+        isinstance(item, str) for item in requirements
+    ):
+        raise ValueError(
+            "Le format des exigences est invalide. Veuillez réessayer."
+        )
+
+    return requirements
 
 def retrieve_company_evidence(requirements, company_text, model):
     chunks = split_into_chunks(company_text)

@@ -1,7 +1,7 @@
 from analyzer import extract_requirements, read_tender
 from retrieval import search_chunks, split_into_chunks
 
-tender_text = read_tender("tender.pdf")
+tender_text, empty_pages = read_tender("tender.pdf")
 requirements = extract_requirements(tender_text)
 
 with open("company.txt", encoding="utf-8") as file:

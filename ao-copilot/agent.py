@@ -38,7 +38,7 @@ class Agent:
             model=self.model,
             messages=messages,
             tools=[SEARCH_TOOL],
-            tool_choice="auto",
+            tool_choice="required",
         )
 
         assistant_message = response.choices[0].message
@@ -67,4 +67,12 @@ class Agent:
             )
             return response.choices[0].message.content
 
-        return assistant_message.content
+        content = assistant_message.content or ""
+
+        if "<tool_call>" in content:
+            return (
+                "Le modèle n'a pas correctement appelé l'outil de recherche. "
+                "Veuillez réessayer."
+            )
+
+        return content
