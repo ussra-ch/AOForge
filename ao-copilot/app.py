@@ -1,12 +1,14 @@
 import streamlit as st
-from analyzer import (
-    read_tender,
-)
+from analyzer import read_tender
+import hashlib
 from agent import Agent
 from sentence_transformers import SentenceTransformer
 from openai import APIError, APIConnectionError
 from workflow import build_workflow
 from sentence_transformers import CrossEncoder
+
+if "conversation" not in st.session_state:
+    st.session_state.conversation = []
 
 
 @st.cache_resource
@@ -29,8 +31,16 @@ company_file = st.file_uploader(
 )
 
 company_text = ""
+
 if company_file is not None:
-    company_text = company_file.getvalue().decode("utf-8")
+    file_bytes = company_file.getvalue()
+    file_hash = hashlib.sha256(file_bytes).hexdigest()
+
+    if st.session_state.get("company_hash") != file_hash:
+        st.session_state.conversation = []
+        st.session_state.company_hash = file_hash
+
+    company_text = file_bytes.decode("utf-8")
 
 if st.button("Analyser"):
     if tender_file is None or not company_text.strip():
@@ -108,7 +118,21 @@ if st.button("Rechercher une réponse"):
         try:
             with st.spinner("Recherche en cours..."):
                 model = load_embedding_model()
-                answer = agent.run_with_search(question, company_text, model)
+                answer = agent.run_with_search(
+                    question,
+                    company_text,
+                    model,
+                    history=st.session_state.conversation,
+                )
+
+                st.session_state.conversation.append({
+                    "role": "user",
+                    "content": question,
+                })
+                st.session_state.conversation.append({
+                    "role": "assistant",
+                    "content": answer,
+                })
 
             st.write(answer)
 

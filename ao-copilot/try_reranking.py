@@ -1,17 +1,21 @@
 from sentence_transformers import CrossEncoder
-from retrieval import rerank_chunks
 
-model = CrossEncoder("cross-encoder/mmarco-mMiniLMv2-L12-H384-v1")
+from retrieval import rerank_chunks
 
 requirement = "Les données doivent être sauvegardées quotidiennement."
 
-excerpts = [
+candidates = [
     "Atlas Digital développe des plateformes web.",
-    "Nous réalisons une sauvegarde chaque jour.",
     "L'entreprise possède une attestation fiscale valide.",
+    "Nous réalisons une sauvegarde chaque jour.",
 ]
 
-results = rerank_chunks(requirement, excerpts, model)
+reranker = CrossEncoder("cross-encoder/mmarco-mMiniLMv2-L12-H384-v1")
 
-for excerpt in results:
-    print(excerpt)
+print("Avant reranking :")
+for excerpt in candidates:
+    print("-", excerpt)
+
+print("\nAprès reranking :")
+for excerpt in rerank_chunks(requirement, candidates, reranker):
+    print("-", excerpt)

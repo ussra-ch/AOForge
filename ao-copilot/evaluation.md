@@ -40,3 +40,25 @@ Question : Les données sont-elles sauvegardées quotidiennement ?
   réponse attendue : aucune preuve n'a été trouvée.
 
 Résultat observé : les deux cas ont donné la réponse attendue.
+
+
+## Cas 4 — Reranking
+
+Exigence : sauvegarde quotidienne des données.
+
+Avant reranking, l'extrait pertinent « Nous réalisons une sauvegarde
+chaque jour » était en troisième position. Après reranking, il était
+en première position.
+
+Limite observée : un deuxième extrait non pertinent a été conservé.
+Ce résultat provient d'un seul exemple contrôlé.
+
+## Cas 5 — Mémoire de conversation
+
+1. Demander si l'entreprise possède une attestation fiscale.
+2. Demander ensuite : « Est-elle valide ? »
+
+Résultat attendu : l'assistant comprend que « elle » désigne
+l'attestation fiscale et cite l'information pertinente.
+
+Résultat observé : réponse correcte lors du test manuel.

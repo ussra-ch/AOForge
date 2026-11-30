@@ -76,6 +76,34 @@ class TestAgent(unittest.TestCase):
 
             with self.assertRaises(ValueError):
                 agent.run("Message test")
+                
+    @patch("agent.OpenAI")
+    def test_run_with_search_sends_conversation_history(self, mock_openai):
+        mock_client = mock_openai.return_value
+
+        first_response = MagicMock()
+        first_response.choices[0].message.tool_calls = []
+
+        mock_client.chat.completions.create.return_value = first_response
+
+        history = [
+            {"role": "user", "content": "A-t-elle une attestation fiscale ?"},
+            {"role": "assistant", "content": "Oui, elle en possède une."},
+        ]
+
+        agent = Agent(system_prompt="Instructions", model="model-test")
+        agent.run_with_search(
+            "Est-elle valide ?",
+            "Attestation fiscale valide.",
+            MagicMock(),
+            history=history,
+        )
+
+        call = mock_client.chat.completions.create.call_args
+        messages = call.kwargs["messages"]
+
+        self.assertEqual(messages[1:3], history)
+        self.assertEqual(messages[3]["content"], "Est-elle valide ?")
 
 
 if __name__ == "__main__":

@@ -35,9 +35,10 @@ class Agent:
 
         return content
     
-    def run_with_search(self, user_message, company_text, model):
+    def run_with_search(self, user_message, company_text, model, history=None):
         messages = [
             {"role": "system", "content": self.system_prompt},
+            *(history or []),
             {"role": "user", "content": user_message},
         ]
 
